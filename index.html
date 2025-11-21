@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心靈情緒卡片 - 聽聽心的聲音</title>
+    
+    <!-- 引入 Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&family=Quicksand:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. 全域變數與基礎設定
+           ========================================= */
+        :root {
+            --color-bg-start: #FFF0E0; /* 奶油白 */
+            --color-bg-mid: #FFD1BA;   /* 柔暖橘 */
+            --color-bg-end: #FFB7B2;   /* 溫柔粉 */
+            --color-text-main: #5D5C61;
+            --color-text-sub: #8E8D8A;
+            --color-accent: #FF9AA2;
+            --card-shadow: 0 10px 40px rgba(255, 154, 162, 0.3);
+            --card-glow: 0 0 40px rgba(255, 180, 130, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+            color: var(--color-text-main);
+            background: linear-gradient(135deg, var(--color-bg-start) 0%, var(--color-bg-mid) 50%, var(--color-bg-end) 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* 背景流動動畫 */
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 柔霧裝飾元素 (Floating Blobs) */
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.6;
+            z-index: -1;
+            animation: float 10s infinite ease-in-out;
+        }
+        .blob-1 { width: 300px; height: 300px; background: #FFDAC1; top: -50px; left: -50px; }
+        .blob-2 { width: 250px; height: 250px; background: #FFB7B2; bottom: 10%; right: -20px; animation-delay: 2s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* =========================================
+           2. 頁面切換容器
+           ========================================= */
+        .app-container {
+            width: 100%;
+            max-width: 600px;
+            min-height: 100vh; /* Mobile full height */
+            position: relative;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .page {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            position: absolute; /* 讓頁面重疊以便切換 */
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.95);
+            max-height: 100vh;
+        }
+
+        .page.active {
+            opacity: 1;
+            pointer-events: all;
+            transform: scale(1);
+            position: relative;
+        }
+
+        /* =========================================
+           3. 首頁樣式
+           ========================================= */
+        .hero-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: #6B5B95;
+            text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: #887BB0;
+            text-align: center;
+            margin-bottom: 3rem;
+            font-weight: 500;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .main-btn {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            padding: 1.2rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            color: #6B5B95;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(107, 91, 149, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .main-btn:hover, .main-btn:active {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(107, 91, 149, 0.2);
+        }
+        
+        /* 瀏覽模式連結樣式 */
+        .browse-link {
+            margin-top: 2rem;
+            color: #887BB0;
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dashed #887BB0;
+            padding-bottom: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .browse-link:hover {
+            color: #6B5B95;
+            border-bottom-color: #6B5B95;
+            transform: translateY(-1px);
+        }
+
+        /* 按鈕圖示微調 */
+        .btn-icon { font-size: 1.4rem; }
+
+        /* =========================================
+           4. 抽卡頁樣式 (3D Flip)
+           ========================================= */
+        .card-scene {
+            width: 280px;
+            height: 450px; /* 稍微加高以容納圖片 */
+            perspective: 1000px;
+            margin-bottom: 2rem;
+        }
+
+        /* 媒體查詢：較大螢幕卡片變大 */
+        @media (min-width: 768px) {
+            .card-scene { width: 340px; height: 500px; }
+            .hero-title { font-size: 2.5rem; }
+        }
+
+        .card-object {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* 彈性動態感 */
+            cursor: pointer;
+        }
+
+        .card-object.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 20px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden; /* Safari 支援 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+            background: rgba(255, 255, 255, 0.9);
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        /* --- 卡片背面 (圖案面) --- */
+        .card-face.front {
+            background: linear-gradient(45deg, #FF9A9E 0%, #FECFEF 99%, #FECFEF 100%);
+            /* 加入一些紋理圖案 */
+            background-image: radial-gradient(#ffffff 15%, transparent 16%), radial-gradient(#ffffff 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            z-index: 2;
+        }
+
+        .card-pattern {
+            background: white;
+            padding: 20px;
+            border-radius: 50%;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .card-logo { font-size: 3rem; }
+
+        /* --- 卡片正面 (內容面) --- */
+        .card-face.back {
+            transform: rotateY(180deg);
+            padding: 1.5rem;
+            text-align: center;
+            background: #fff;
+            box-shadow: var(--card-glow); /* 柔光外溢效果 */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; /* 讓內容上下分佈 */
+        }
+
+        /* 卡片內容排版 */
+        .card-content-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .card-image-container {
+            width: 180px;
+            height: 180px;
+            overflow: hidden;
+            border-radius: 50%; /* 圓形圖片更柔和 */
+            margin-bottom: 0.5rem;
+            background: #FFF0E0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card-image-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+            transition: opacity 0.3s ease;
+        }
+        
+        /* 圖片載入時的淡入效果 */
+        .card-image-container img.loaded {
+            opacity: 1;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #6B5B95;
+            margin-bottom: 0.5rem;
+            line-height: 1.4;
+        }
+
+        .card-guidance {
+            font-size: 1.05rem;
+            color: #887BB0;
+            line-height: 1.6;
+            background: #FDF6F0;
+            padding: 1rem;
+            border-radius: 12px;
+            width: 100%;
+        }
+
+        /* 底部控制按鈕 */
+        .control-area {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn-retry {
+            background: #FF9AA2;
+            color: white;
+            box-shadow: 0 4px 10px rgba(255, 154, 162, 0.4);
+        }
+
+        .btn-home {
+            background: white;
+            color: #887BB0;
+            border: 1px solid #E0E0E0;
+        }
+
+        .action-btn:active { transform: scale(0.95); }
+
+        /* 載入中/點擊提示文字 */
+        .tap-hint {
+            position: absolute;
+            bottom: -40px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+            animation: pulse 2s infinite;
+        }
+
+        /* =========================================
+           5. 瀏覽模式 (Gallery) 樣式
+           ========================================= */
+        .gallery-header {
+            text-align: center;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        
+        .gallery-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .gallery-tab {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 2px solid rgba(255,255,255,0.8);
+            background: rgba(255,255,255,0.4);
+            cursor: pointer;
+            color: #6B5B95;
+            font-weight: 600;
+            transition: 0.3s;
+            font-size: 0.9rem;
+        }
+        
+        .gallery-tab.active {
+            background: #FF9AA2;
+            color: white;
+            border-color: #FF9AA2;
+            box-shadow: 0 4px 10px rgba(255, 154, 162, 0.3);
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-height: 65vh;
+            overflow-y: auto;
+            padding: 10px;
+            /* 隱藏卷軸但保留功能 (Chrome/Safari) */
+            scrollbar-width: thin;
+        }
+        
+        /* 自訂卷軸樣式 */
+        .card-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        .card-grid::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+            border-radius: 10px;
+        }
+        .card-grid::-webkit-scrollbar-thumb {
+            background: rgba(107, 91, 149, 0.2);
+            border-radius: 10px;
+        }
+
+        .mini-card {
+            background: rgba(255,255,255,0.9);
+            border-radius: 16px;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.5);
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        /* 讓小卡出現時有錯落的感覺 */
+        @keyframes fadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .mini-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(107, 91, 149, 0.15);
+            border-color: #FF9AA2;
+        }
+
+        .mini-card img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            background: #FFF0E0;
+        }
+
+        .mini-card-name {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #5D5C61;
+            line-height: 1.3;
+        }
+        
+        .back-btn-container {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- 背景漂浮裝飾 -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="app-container">
+        
+        <!-- 頁面 1: 首頁 -->
+        <div id="home-page" class="page active">
+            <h1 class="hero-title">今天，<br>我想先看看自己的心。</h1>
+            <p class="hero-subtitle">抽一張卡，感受一下現在的我</p>
+
+            <div class="btn-group">
+                <button class="main-btn" onclick="startDraw('emotion')">
+                    <span class="btn-icon">🌪️</span> 抽情緒卡
+                </button>
+                <button class="main-btn" onclick="startDraw('cause')">
+                    <span class="btn-icon">🌱</span> 抽原因卡
+                </button>
+                <button class="main-btn" onclick="startDraw('support')">
+                    <span class="btn-icon">☀️</span> 抽鼓勵卡
+                </button>
+            </div>
+
+            <!-- 新增：瀏覽模式按鈕 -->
+            <a class="browse-link" onclick="openGallery()">
+                <span>🔍</span> 我想自己挑選 (瀏覽模式)
+            </a>
+        </div>
+
+        <!-- 新增：瀏覽挑選頁 (Gallery) -->
+        <div id="gallery-page" class="page">
+            <div class="gallery-header">
+                <h2 class="hero-title" style="font-size: 1.5rem;">選擇最貼近你的卡片</h2>
+            </div>
+
+            <div class="gallery-tabs">
+                <div class="gallery-tab active" onclick="switchGalleryTab('emotion', this)">🌪️ 情緒</div>
+                <div class="gallery-tab" onclick="switchGalleryTab('cause', this)">🌱 原因</div>
+                <div class="gallery-tab" onclick="switchGalleryTab('support', this)">☀️ 鼓勵</div>
+            </div>
+
+            <div class="card-grid" id="galleryGrid">
+                <!-- JS 動態填入卡片 -->
+            </div>
+
+            <div class="back-btn-container">
+                <button class="action-btn btn-home" onclick="goHome()">回首頁</button>
+            </div>
+        </div>
+
+        <!-- 頁面 2: 抽卡/展示頁 -->
+        <div id="draw-page" class="page">
+            <div class="card-scene">
+                <div class="card-object" id="cardObject" onclick="revealCard()">
+                    <!-- 卡背 (未翻開) -->
+                    <div class="card-face front">
+                        <div class="card-pattern">
+                            <span class="card-logo" id="cardBackIcon">✨</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 卡面 (翻開後) -->
+                    <div class="card-face back">
+                        <div class="card-content-wrapper">
+                            <!-- 圖片區域 (使用 DiceBear API) -->
+                            <div class="card-image-container" id="cardImageArea">
+                                <img id="cardImg" src="" alt="card image" onload="this.classList.add('loaded')">
+                            </div>
+                            <!-- 文字區域 -->
+                            <h3 class="card-title" id="cardTitle">載入中...</h3>
+                            <p class="card-guidance" id="cardGuidance">請深呼吸，點擊卡片...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tap-hint" id="tapHint">輕點卡片翻開，看見內心的指引</div>
+
+            <div class="control-area" style="opacity: 0; pointer-events: none; transition: opacity 0.5s;" id="controlArea">
+                <button class="action-btn btn-home" onclick="openGallery()">回列表</button>
+                <button class="action-btn btn-home" onclick="goHome()">回首頁</button>
+                <button class="action-btn btn-retry" onclick="retryDraw()">隨機再抽</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 音效檔 -->
+    <audio id="snd-flip" preload="auto" src="data:audio/wav;base64,UklGRjIAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAAABmYWN0BAAAAAAAAABkYXRhAAAAAA=="></audio>
+
+    <script>
+        /* =========================================
+           資料庫 (Emotion, Cause, Support)
+           每組擴充至 20 筆，並自動生成圖片 URL
+           ========================================= */
+        
+        // 基礎圖片 API (使用 DiceBear Micah 風格，產生柔和插畫)
+        const getImgUrl = (seed) => `https://api.dicebear.com/9.x/micah/svg?seed=${encodeURIComponent(seed)}&backgroundColor=transparent&radius=50`;
+
+        const rawData = {
+            emotion: [
+                { name: "焦慮", guidance: "此刻的我，是不是需要一點安全感？試著深呼吸三次。" },
+                { name: "平靜", guidance: "這份平靜是珍貴的禮物，請好好享受當下的安穩。" },
+                { name: "憤怒", guidance: "憤怒是心理的警衛，它在保護你什麼邊界呢？" },
+                { name: "悲傷", guidance: "眼淚是心靈的排毒，允許自己難過一會兒也沒關係。" },
+                { name: "迷惘", guidance: "迷路是為了看見不同的風景，慢慢走，不用急。" },
+                { name: "喜悅", guidance: "感受這份跳動的心，這是生命力的展現。" },
+                { name: "孤獨", guidance: "孤獨讓你更清晰地聽見自己的聲音，擁抱這份獨處。" },
+                { name: "嫉妒", guidance: "嫉妒背後，藏著你真正渴望擁有的特質。" },
+                { name: "愧疚", guidance: "原諒自己，當時的你已經盡了最大的努力。" },
+                { name: "感激", guidance: "細數生活中的小確幸，豐盛感會油然而生。" },
+                { name: "疲憊", guidance: "這是身體在發出訊號，請給自己一個暫停鍵。" },
+                { name: "希望", guidance: "即使在裂縫中，陽光也能照進來。" },
+                { name: "恐懼", guidance: "恐懼只是想保護你，跟它說聲謝謝，然後繼續前進。" },
+                { name: "害羞", guidance: "這份細膩的感受，讓你顯得溫柔且真實。" },
+                { name: "自信", guidance: "你本身就足夠好，不需要向外界證明什麼。" },
+                { name: "失望", guidance: "接受事情不如預期，也是一種放過自己的智慧。" },
+                { name: "興奮", guidance: "乘著這股能量，去探索你感興趣的世界吧！" },
+                { name: "壓力", guidance: "試著把大石頭敲成小石子，一次搬一顆就好。" },
+                { name: "釋懷", guidance: "放手不是失去，而是騰出雙手去接住新的可能。" },
+                { name: "愛", guidance: "愛不是向外索求，而是從內心溢出來的溫暖。" }
+            ],
+            cause: [
+                { name: "期待落空", guidance: "我的心是不是在提醒我：我很在乎這件事？" },
+                { name: "討好別人", guidance: "是不是忘記了，你才是自己世界的主角？" },
+                { name: "害怕犯錯", guidance: "錯誤不是失敗，而是學習經驗的另一種名字。" },
+                { name: "身體過勞", guidance: "身體在抗議了，心靈也會跟著低落，去休息吧。" },
+                { name: "界線模糊", guidance: "你的善良需要有點鋒芒，學會溫柔地說『不』。" },
+                { name: "過度比較", guidance: "每朵花都有自己的花期，你也一樣。" },
+                { name: "自我批判", guidance: "對自己說話時，能不能像對好朋友一樣溫柔？" },
+                { name: "溝通受阻", guidance: "也許對方沒有聽懂，這不是你的錯，試著換個方式。" },
+                { name: "失去掌控", guidance: "生命之流偶爾會轉彎，試著順流而下看看。" },
+                { name: "忽視直覺", guidance: "那個微小的聲音一直都在，試著信任它一次。" },
+                { name: "完美主義", guidance: "完成比完美更重要，擁抱那些小瑕疵吧。" },
+                { name: "缺乏休息", guidance: "像手機需要充電，你也需要這段空白的時間。" },
+                { name: "害怕被拒", guidance: "被拒絕不代表你不好，只是頻率暫時沒對上。" },
+                { name: "不被理解", guidance: "你的感受是真實的，即使別人不懂，你也懂自己。" },
+                { name: "孤軍奮戰", guidance: "試著發出訊號，周圍其實有人願意接住你。" },
+                { name: "環境變動", guidance: "像種子適應新土壤，給自己一點時間扎根。" },
+                { name: "壓抑情緒", guidance: "情緒像水，越防堵壓力越大，讓它流動吧。" },
+                { name: "缺乏支持", guidance: "如果外面找不到支持，先成為自己最堅強的後盾。" },
+                { name: "資訊焦慮", guidance: "關掉手機，回到當下，世界不會因此遺忘你。" },
+                { name: "遺忘初心", guidance: "回想一下，最開始讓你眼神發光的是什麼？" }
+            ],
+            support: [
+                { name: "你值得被善待", guidance: "可以對自己再多一點柔軟，世界也會跟著柔軟。" },
+                { name: "已經做得很好了", guidance: "不需要完美，只要完整。擁抱現在的自己。" },
+                { name: "慢慢來比較快", guidance: "穩定的步伐比奔跑更能走得長遠。" },
+                { name: "相信直覺", guidance: "你的心知道答案，安靜下來聽聽它的聲音。" },
+                { name: "你是被愛的", guidance: "即使現在感覺孤單，愛依然存在於細節之中。" },
+                { name: "允許休息", guidance: "休息是為了走更長遠的路，這不是偷懶，是保養。" },
+                { name: "接納不完美", guidance: "裂縫是光照進來的地方，你的不完美造就了你的獨特。" },
+                { name: "這也會過去", guidance: "沒有永遠的雨季，太陽總會再升起。" },
+                { name: "專注當下", guidance: "過去已過，未來未至，你擁有的只有現在。" },
+                { name: "擁抱變化", guidance: "變化帶來未知，但也帶來了全新的禮物。" },
+                { name: "感受很重要", guidance: "不要忽視心裡的聲音，它們值得被聽見。" },
+                { name: "害怕也沒關係", guidance: "帶著恐懼前行，那才是真正的勇敢。" },
+                { name: "求助是勇敢的", guidance: "展現脆弱不是弱點，而是連結彼此的橋樑。" },
+                { name: "為自己喝采", guidance: "看見自己的每一個小進步，你比想像中更棒。" },
+                { name: "呼吸就在這裡", guidance: "當思緒混亂時，回到呼吸，回到這個安穩的當下。" },
+                { name: "你有選擇權", guidance: "在任何情況下，你都保有選擇如何回應的自由。" },
+                { name: "溫柔地對話", guidance: "試著用鼓勵代替責備，內心的花朵需要澆灌。" },
+                { name: "失敗是養分", guidance: "跌倒了就順便欣賞地上的風景，然後帶著經驗站起來。" },
+                { name: "你不孤單", guidance: "在這廣大的宇宙網格中，我們都緊密相連。" },
+                { name: "明天是新的", guidance: "無論今天如何，睡一覺，明天又是全新的畫布。" }
+            ]
+        };
+
+        // 自動將圖片網址注入資料中
+        const cardData = {};
+        for (let category in rawData) {
+            cardData[category] = rawData[category].map(item => ({
+                ...item,
+                image: getImgUrl(item.name) // 使用卡片名稱當作隨機種子
+            }));
+        }
+
+        /* =========================================
+           狀態與 DOM 元素
+           ========================================= */
+        let currentCategory = 'emotion';
+        let currentCard = null;
+        let isFlipped = false;
+
+        // DOM Elements
+        const homePage = document.getElementById('home-page');
+        const galleryPage = document.getElementById('gallery-page');
+        const drawPage = document.getElementById('draw-page');
+        
+        const cardObject = document.getElementById('cardObject');
+        const cardBackIcon = document.getElementById('cardBackIcon');
+        const cardTitle = document.getElementById('cardTitle');
+        const cardGuidance = document.getElementById('cardGuidance');
+        const cardImageArea = document.getElementById('cardImageArea');
+        const cardImg = document.getElementById('cardImg');
+        const controlArea = document.getElementById('controlArea');
+        const tapHint = document.getElementById('tapHint');
+        const galleryGrid = document.getElementById('galleryGrid');
+        
+        const playSound = (type) => {
+            // 音效播放邏輯 (需搭配真實檔案)
+        };
+
+        /* =========================================
+           邏輯功能函式
+           ========================================= */
+
+        // --- 首頁 & 隨機抽卡 ---
+        function startDraw(category) {
+            currentCategory = category;
+            updateCardIcon(category);
+            playSound('click');
+            
+            switchPage('draw-page');
+            resetCardState();
+            prepareRandomCard();
+        }
+
+        // --- 瀏覽模式 (Gallery) ---
+        function openGallery() {
+            playSound('click');
+            switchPage('gallery-page');
+            // 預設顯示 'emotion' 或保留上一次的分類
+            switchGalleryTab(currentCategory, null);
+        }
+
+        function switchGalleryTab(category, tabElement) {
+            currentCategory = category;
+            
+            // 更新 Tab 樣式
+            const tabs = document.querySelectorAll('.gallery-tab');
+            tabs.forEach(tab => {
+                tab.classList.remove('active');
+                if(tab.innerText.includes(getCategoryName(category))) {
+                   tab.classList.add('active');
+                }
+            });
+            if(tabElement) {
+                tabs.forEach(t => t.classList.remove('active'));
+                tabElement.classList.add('active');
+            }
+
+            renderGalleryGrid(category);
+        }
+
+        function renderGalleryGrid(category) {
+            galleryGrid.innerHTML = ''; // 清空
+            const list = cardData[category];
+            
+            list.forEach((item, index) => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'mini-card';
+                cardEl.style.animationDelay = `${index * 0.03}s`; // 錯落動畫
+                cardEl.onclick = () => selectFromGallery(category, index);
+                
+                const img = document.createElement('img');
+                img.src = item.image;
+                img.loading = "lazy"; // 懶加載優化效能
+
+                const name = document.createElement('div');
+                name.className = 'mini-card-name';
+                name.innerText = item.name;
+
+                cardEl.appendChild(img);
+                cardEl.appendChild(name);
+                galleryGrid.appendChild(cardEl);
+            });
+        }
+
+        function selectFromGallery(category, index) {
+            playSound('click');
+            currentCategory = category;
+            updateCardIcon(category);
+            
+            // 指定卡片資料
+            currentCard = cardData[category][index];
+            
+            // 切換到抽卡頁並設定好資料
+            switchPage('draw-page');
+            resetCardState();
+            fillCardData(currentCard);
+            
+            // 這裡不自動翻開，讓使用者自己點擊翻開更有儀式感
+            // 提示文字稍微不同
+            tapHint.innerText = `你選擇了「${currentCard.name}」，輕點翻開指引`;
+        }
+
+        // --- 共用功能 ---
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function getCategoryName(cat) {
+            if (cat === 'emotion') return '情緒';
+            if (cat === 'cause') return '原因';
+            if (cat === 'support') return '鼓勵';
+            return '';
+        }
+
+        function updateCardIcon(category) {
+            let icon = '✨';
+            if (category === 'emotion') icon = '🌪️';
+            if (category === 'cause') icon = '🌱';
+            if (category === 'support') icon = '☀️';
+            cardBackIcon.textContent = icon;
+        }
+
+        function resetCardState() {
+            isFlipped = false;
+            cardObject.classList.remove('is-flipped');
+            controlArea.style.opacity = '0';
+            controlArea.style.pointerEvents = 'none';
+            tapHint.style.display = 'block';
+            tapHint.innerText = "輕點卡片翻開";
+            cardImg.classList.remove('loaded');
+            cardImg.src = ""; 
+        }
+
+        function prepareRandomCard() {
+            const list = cardData[currentCategory];
+            const randomIndex = Math.floor(Math.random() * list.length);
+            currentCard = list[randomIndex];
+            fillCardData(currentCard);
+        }
+
+        function fillCardData(card) {
+            cardTitle.textContent = card.name;
+            cardGuidance.textContent = card.guidance;
+
+            if (card.image) {
+                cardImg.src = card.image;
+                cardImageArea.style.display = 'flex';
+            } else {
+                cardImageArea.style.display = 'none';
+            }
+        }
+
+        function revealCard() {
+            if (isFlipped) return;
+
+            playSound('flip');
+            isFlipped = true;
+            cardObject.classList.add('is-flipped');
+            tapHint.style.display = 'none';
+
+            setTimeout(() => {
+                controlArea.style.opacity = '1';
+                controlArea.style.pointerEvents = 'all';
+            }, 600);
+        }
+
+        function retryDraw() {
+            playSound('click');
+            // 先蓋牌
+            isFlipped = false;
+            cardObject.classList.remove('is-flipped');
+            controlArea.style.opacity = '0';
+            controlArea.style.pointerEvents = 'none';
+
+            // 等蓋牌動畫結束後，換新資料
+            setTimeout(() => {
+                prepareRandomCard();
+                tapHint.style.display = 'block';
+                tapHint.innerText = "輕點卡片翻開";
+            }, 400);
+        }
+
+        function goHome() {
+            playSound('click');
+            switchPage('home-page');
+        }
+
+    </script>
+</body>
+</html>
